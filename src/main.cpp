@@ -4,8 +4,6 @@
 #include "button.hpp"
 #include "pin_manager.hpp"
 #include <Arduino.h>
-#include <avr/io.h>
-#include <util/delay.h>
 
 using core::arduino::ArduinoServoMotor;
 using core::arduino::ArduinoSevenSegmentsDisplayDriver;

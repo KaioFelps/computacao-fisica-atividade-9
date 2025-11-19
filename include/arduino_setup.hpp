@@ -1,7 +1,6 @@
 #pragma once
 
 #include "arduino_servormotor.hpp"
-#include <Arduino.h>
 
 namespace core::arduino
 {
