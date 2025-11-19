@@ -1,5 +1,5 @@
 #include "arduino_ss_display_driver.hpp"
-#include "Arduino.h"
+#include <Arduino.h>
 
 namespace core::arduino
 {
