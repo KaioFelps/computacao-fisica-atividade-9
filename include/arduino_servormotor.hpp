@@ -2,6 +2,7 @@
 
 #include "pin_manager.hpp"
 #include <stdint.h>
+#include <stdlib.h>
 
 namespace core::arduino
 {
@@ -23,6 +24,7 @@ public:
   void increment_angle();
   void decrement_angle();
   void set_pulse_width(uint16_t value);
+  uint8_t to_angle() const;
 };
 
 } // namespace core::arduino

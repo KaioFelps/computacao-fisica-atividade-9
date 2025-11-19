@@ -1,4 +1,5 @@
 #include "arduino_servormotor.hpp"
+#include <Arduino.h>
 
 namespace core::arduino
 {
@@ -33,6 +34,13 @@ void ArduinoServoMotor::set_pulse_width(uint16_t value)
 void ArduinoServoMotor::update_servomotor_angle()
 {
   *this->pin = this->pulse_width * 2;
+}
+
+uint8_t ArduinoServoMotor::to_angle() const
+{
+  if (this->pulse_width == this->lower_limit) return 0;
+  if (this->pulse_width == this->upper_limit) return 180;
+  return map(this->pulse_width, this->lower_limit, this->upper_limit, 0, 180);
 }
 
 } // namespace core::arduino
