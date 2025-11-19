@@ -13,38 +13,36 @@ using core::display::DisplayDigit;
 using core::display::DisplayDigitHelper;
 using core::display::DisplayDriver;
 
+const auto arduino_display_driver = ArduinoSevenSegmentsDisplayDriver(
+    ArduinoSevenSegmentsDisplayDriver::Pins{
+        .segment_a = PD0,
+        .segment_b = PD1,
+        .segment_c = PD2,
+        .segment_d = PD3,
+        .segment_e = PD4,
+        .segment_f = PD5,
+        .segment_g = PD6,
+        .digit_1 = PC5, // o dígito mais à direita
+        .digit_2 = PC4, // o dígito do meio
+        .digit_3 = PC3, // o dígito mais à esquerda
+    },
+    ArduinoSevenSegmentsDisplayDriver::Registers{
+        .digits = &PORTC,
+        .segments = &PORTD,
+    });
+
+const uint16_t servomotor_step = 50;          // 0,05ms
+const uint16_t servomotor_upper_limit = 2475; // * 2,475ms
+const uint16_t servomotor_lower_limit = 525;  // 0,525ms
+auto servomotor = ArduinoServoMotor(
+    &OCR1A, servomotor_step, servomotor_lower_limit, servomotor_upper_limit);
+
 int main()
 {
-  const auto arduino_display_driver = ArduinoSevenSegmentsDisplayDriver(
-      ArduinoSevenSegmentsDisplayDriver::Pins{
-          .segment_a = PD0,
-          .segment_b = PD1,
-          .segment_c = PD2,
-          .segment_d = PD3,
-          .segment_e = PD4,
-          .segment_f = PD5,
-          .segment_g = PD6,
-          .digit_1 = PC5, // o dígito mais à direita
-          .digit_2 = PC4, // o dígito do meio
-          .digit_3 = PC3, // o dígito mais à esquerda
-      },
-      ArduinoSevenSegmentsDisplayDriver::Registers{
-          .digits = &PORTC,
-          .segments = &PORTD,
-      });
-
-  const uint16_t servomotor_step = 50;          // 0,05ms
-  const uint16_t servomotor_upper_limit = 2475; // * 2,475ms
-  const uint16_t servomotor_lower_limit = 525;  // 0,525ms
-  auto servomotor = ArduinoServoMotor(
-      &OCR1A, servomotor_step, servomotor_lower_limit, servomotor_upper_limit);
-
   core::arduino::setup(&servomotor);
 
   auto decrement_angle_button = Button(PinManager(&PINB, PB3));
   auto increment_angle_button = Button(PinManager(&PINB, PB4));
-
-  uint8_t digit = 0;
 
   while (true)
   {
@@ -57,21 +55,12 @@ int main()
         increment_angle_button.has_been_pressed())
     {
       servomotor.increment_angle();
-      digit++;
-      digit %= 10;
-      arduino_display_driver.turn_leds_off();
-      arduino_display_driver.set_digit(DisplayDriver::DigitLed::DIG1,
-                                       DisplayDigitHelper::from_uint8(digit));
     }
 
     if (decrement_angle_button.has_changed() &&
         decrement_angle_button.has_been_pressed())
     {
       servomotor.decrement_angle();
-      digit = digit == 0 ? 9 : digit - 1;
-      arduino_display_driver.turn_leds_off();
-      arduino_display_driver.set_digit(DisplayDriver::DigitLed::DIG1,
-                                       DisplayDigitHelper::from_uint8(digit));
     }
 
     core::arduino::read_button();
@@ -80,6 +69,37 @@ int main()
   return 0;
 }
 
-// ISR(TIMER1_COMPA_vect) {
-//   PORTB ^= 1;
-// }
+// Não há vantagem alguma em utilizar o valor OCR1A como métrica para realizar o
+// chaveamento, uma vez que ele é dinâmico (e, logo, instável neste contexto).
+// Por isso, multiplexamos os leds a cada 20ms — que é o intervalo em que essa
+// interrupção é acionada.
+ISR(TIMER1_OVF_vect)
+{
+  static uint8_t active_digit = 0;
+  const auto angle = servomotor.to_angle();
+
+  DisplayDriver::DigitLed digit_led;
+  DisplayDigit angle_digit;
+
+  switch (active_digit)
+  {
+  case 0:
+    digit_led = DisplayDriver::DIG1;
+    angle_digit = DisplayDigitHelper::from_uint8(angle / 100);
+    break;
+  case 1:
+    digit_led = DisplayDriver::DIG2;
+    angle_digit = DisplayDigitHelper::from_uint8((angle / 10) % 10);
+    break;
+  default:
+    digit_led = DisplayDriver::DIG3;
+    angle_digit = DisplayDigitHelper::from_uint8(angle % 10);
+    break;
+  }
+
+  arduino_display_driver.turn_leds_off();
+  arduino_display_driver.set_digit(digit_led, angle_digit);
+
+  active_digit++;
+  active_digit %= 3;
+}

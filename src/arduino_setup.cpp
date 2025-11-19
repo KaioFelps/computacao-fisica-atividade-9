@@ -49,7 +49,7 @@ void setup(ArduinoServoMotor *servomotor)
   //          = 20ms
   // é o período/frequência do sinal PWM
   ICR1 = 39999;
-  // largura inicial do pulso, aproximadamente 0,525ms (0°)
+  // Seta o OCR1A com o valor incial do servo motor
   servomotor->update_servomotor_angle();
 
   // Configurações do Timer/Counter (TC) 1
@@ -67,14 +67,17 @@ void setup(ArduinoServoMotor *servomotor)
   // e se torna LOW quando o contador atinge o valor definido em
   // OCR1A.
   TCCR1A |= (1 << COM1A1);
+  // ativa interrupção quando o timer 1 estourar (a cada 20ms, segundo as
+  // configurações acima)
+  TIMSK1 |= 1;
 
-  // Configurações do TC 0 (para o millis funcionar)
+  // Configurações do TC 0 (para os botões)
   // ativa o modo normal
   TCCR0A &= 0b11111100;
   TCCR0B &= 0b11110111;
   // prescaler de 1024
   TCCR0B |= 0b00000101;
-  // ativa interrupção por estouro
+  // ativa interrupção por estouro do timer 0 (a cada 0,256ms)
   TIMSK0 |= 1;
 
   sei();
