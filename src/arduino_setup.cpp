@@ -9,7 +9,6 @@ volatile bool button_read_enabled = false;
 
 volatile bool can_read_buttons()
 {
-  SREG = 0;
   noInterrupts();
   const auto state = button_read_enabled;
   interrupts();
@@ -80,7 +79,7 @@ void setup(ArduinoServoMotor *servomotor)
   // ativa interrupção por estouro do timer 0 (a cada 0,256ms)
   TIMSK0 |= 1;
 
-  sei();
+  interrupts();
 }
 
 ISR(TIMER0_OVF_vect) { button_read_enabled = true; }
