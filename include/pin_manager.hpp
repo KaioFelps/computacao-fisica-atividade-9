@@ -9,7 +9,7 @@ class PinManager
 {
 private:
   const uint8_t pin_;
-  const volatile uint8_t *register_;
+  volatile uint8_t *const register_;
 
 public:
   PinManager(volatile uint8_t *register_, uint8_t pin_);
@@ -19,6 +19,11 @@ public:
    * - `HIGHT` = `true.
    */
   bool get_digital_level() const;
+  /**
+   * Altera o nível digital do pino, onde `true` é o nível alto e `false` o
+   * baixo.
+   */
+  void set_digital_level(bool digital_level) const;
 };
 
-} // namespace core
+} // namespace core::arduino

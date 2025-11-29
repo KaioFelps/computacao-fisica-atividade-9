@@ -13,4 +13,15 @@ bool PinManager::get_digital_level() const
   return ((*this->register_) & (1 << this->pin_)) != 0;
 }
 
+void PinManager::set_digital_level(bool digital_level) const
+{
+  if (digital_level)
+  {
+    *(this->register_) |= (1 << this->pin_);
+    return;
+  }
+
+  *(this->register_) &= ~(1 << this->pin_);
+}
+
 } // namespace core::arduino

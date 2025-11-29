@@ -6,9 +6,8 @@ namespace core::arduino
 ////////////////////////////////////////////////
 // `ArduinoSevenSegmentsDisplayDriver`
 ////////////////////////////////////////////////
-ArduinoSevenSegmentsDisplayDriver::ArduinoSevenSegmentsDisplayDriver(
-    Pins pins_, Registers registers_)
-    : pins(pins_), registers(registers_)
+ArduinoSevenSegmentsDisplayDriver::ArduinoSevenSegmentsDisplayDriver(Pins pins_)
+    : pins(pins_)
 {
 }
 
@@ -36,85 +35,96 @@ void ArduinoSevenSegmentsDisplayDriver::set_digit(
   switch (digit)
   {
   case (DisplayDigit::ZERO):
-    new_state = (1 << this->pins.segment_g);
+    this->set_segments_digital_level(false);
+    this->pins.segment_g.set_digital_level(true);
     break;
 
   case (DisplayDigit::ONE):
-    new_state = ~((1 << this->pins.segment_b) | (1 << this->pins.segment_c));
+    this->set_segments_digital_level(true);
+    this->pins.segment_b.set_digital_level(false);
+    this->pins.segment_c.set_digital_level(false);
     break;
 
   case (DisplayDigit::TWO):
-    new_state = (1 << this->pins.segment_f) | (1 << this->pins.segment_c);
+    this->set_segments_digital_level(false);
+    this->pins.segment_f.set_digital_level(true);
+    this->pins.segment_c.set_digital_level(true);
     break;
 
   case (DisplayDigit::THREE):
-    new_state = (1 << this->pins.segment_f) | (1 << this->pins.segment_e);
+    this->set_segments_digital_level(false);
+    this->pins.segment_f.set_digital_level(true);
+    this->pins.segment_e.set_digital_level(true);
     break;
 
   case (DisplayDigit::FOUR):
-    new_state = (1 << this->pins.segment_a) | (1 << this->pins.segment_e) |
-                (1 << this->pins.segment_d);
+    this->set_segments_digital_level(false);
+    this->pins.segment_a.set_digital_level(true);
+    this->pins.segment_e.set_digital_level(true);
+    this->pins.segment_d.set_digital_level(true);
     break;
 
   case (DisplayDigit::FIVE):
-    new_state = (1 << this->pins.segment_b) | (1 << this->pins.segment_e);
+    this->set_segments_digital_level(false);
+    this->pins.segment_b.set_digital_level(true);
+    this->pins.segment_e.set_digital_level(true);
     break;
 
   case (DisplayDigit::SIX):
-    new_state = 1 << this->pins.segment_b;
+    this->set_segments_digital_level(false);
+    this->pins.segment_b.set_digital_level(true);
     break;
 
   case (DisplayDigit::SEVEN):
-    new_state = ~((1 << this->pins.segment_a) | (1 << this->pins.segment_b) |
-                  (1 << this->pins.segment_c));
+    this->set_segments_digital_level(true);
+    this->pins.segment_a.set_digital_level(false);
+    this->pins.segment_b.set_digital_level(false);
+    this->pins.segment_c.set_digital_level(false);
     break;
 
   case (DisplayDigit::EIGHT):
-    new_state = 0;
+    this->set_segments_digital_level(false);
     break;
 
   case (DisplayDigit::NINE):
-    new_state = 1 << this->pins.segment_e;
+    this->set_segments_digital_level(false);
+    this->pins.segment_e.set_digital_level(true);
     break;
   }
 
-  uint8_t pin;
   switch (led)
   {
   case DisplayDriver::DigitLed::DIG1:
-    pin = this->pins.digit_1;
+    this->pins.digit_1.set_digital_level(true);
     break;
 
   case DisplayDriver::DigitLed::DIG2:
-    pin = this->pins.digit_2;
+    this->pins.digit_2.set_digital_level(true);
     break;
 
   case DisplayDriver::DigitLed::DIG3:
-    pin = this->pins.digit_3;
+    this->pins.digit_3.set_digital_level(true);
     break;
   }
-
-  this->set_segments_register_state(new_state);
-  this->set_digits_register_state(1 << pin);
 }
 
 void ArduinoSevenSegmentsDisplayDriver::turn_leds_off() const
 {
-  // desliga os 4 dígitos e todos os segmentos
-  this->set_segments_register_state(0xFF);
-  this->set_digits_register_state(0x00);
+  this->pins.digit_1.set_digital_level(false);
+  this->pins.digit_2.set_digital_level(false);
+  this->pins.digit_3.set_digital_level(false);
 }
 
-void ArduinoSevenSegmentsDisplayDriver::set_segments_register_state(
-    uint8_t state) const
+void ArduinoSevenSegmentsDisplayDriver::set_segments_digital_level(
+    bool digital_level) const
 {
-  *(this->registers.segments) = state;
-}
-
-void ArduinoSevenSegmentsDisplayDriver::set_digits_register_state(
-    uint8_t state) const
-{
-  *(this->registers.digits) = state;
+  this->pins.segment_a.set_digital_level(digital_level);
+  this->pins.segment_b.set_digital_level(digital_level);
+  this->pins.segment_c.set_digital_level(digital_level);
+  this->pins.segment_d.set_digital_level(digital_level);
+  this->pins.segment_e.set_digital_level(digital_level);
+  this->pins.segment_f.set_digital_level(digital_level);
+  this->pins.segment_g.set_digital_level(digital_level);
 }
 
 } // namespace core::arduino

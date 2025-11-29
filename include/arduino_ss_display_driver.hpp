@@ -1,6 +1,7 @@
 #pragma once
 
 #include "display_driver.hpp"
+#include "pin_manager.hpp"
 #include <stdint.h>
 
 namespace core::arduino
@@ -9,41 +10,45 @@ namespace core::arduino
 class ArduinoSevenSegmentsDisplayDriver : public core::display::DisplayDriver
 {
 public:
-  typedef struct
+  struct Pins
   {
-    uint8_t segment_a;
-    uint8_t segment_b;
-    uint8_t segment_c;
-    uint8_t segment_d;
-    uint8_t segment_e;
-    uint8_t segment_f;
-    uint8_t segment_g;
-    uint8_t digit_1;
-    uint8_t digit_2;
-    uint8_t digit_3;
-    uint8_t colon;
-  } Pins;
+    PinManager segment_a;
+    PinManager segment_b;
+    PinManager segment_c;
+    PinManager segment_d;
+    PinManager segment_e;
+    PinManager segment_f;
+    PinManager segment_g;
+    PinManager digit_1;
+    PinManager digit_2;
+    PinManager digit_3;
+  };
 
-  typedef struct
-  {
-    volatile uint8_t *digits;
-    volatile uint8_t *segments;
-  } Registers;
+  ArduinoSevenSegmentsDisplayDriver(Pins pins);
 
-  ArduinoSevenSegmentsDisplayDriver(Pins pins, Registers registers);
-
+  /**
+   * Altera os valores lógicos dos segmentos para reproduzir o formato de
+   * `digit`.
+   */
   void set_digit(display::DisplayDriver::DigitLed led,
                  core::display::DisplayDigit digit) const final;
 
+  /**
+   * Desliga todos os segmentos (colocando-os em nível digital alto) e todos os
+   * leds.
+   */
   void turn_leds_off() const;
 
 private:
   ArduinoSevenSegmentsDisplayDriver() = default;
 
   Pins pins;
-  Registers registers;
 
-  void set_segments_register_state(uint8_t state) const;
-  void set_digits_register_state(uint8_t state) const;
+  /**
+   * Coloca todos os segmentos em `digital_level`, onde:
+   * - `true`: desliga todos os segmentos; e
+   * - `false`: liga todos os segmentos.
+   */
+  void set_segments_digital_level(bool digital_level) const;
 };
 } // namespace core::arduino

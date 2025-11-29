@@ -13,22 +13,18 @@ using core::display::DisplayDigit;
 using core::display::DisplayDigitHelper;
 using core::display::DisplayDriver;
 
-const auto arduino_display_driver = ArduinoSevenSegmentsDisplayDriver(
-    ArduinoSevenSegmentsDisplayDriver::Pins{
-        .segment_a = PD0,
-        .segment_b = PD1,
-        .segment_c = PD2,
-        .segment_d = PD3,
-        .segment_e = PD4,
-        .segment_f = PD5,
-        .segment_g = PD6,
-        .digit_1 = PC5, // o dígito mais à direita
-        .digit_2 = PC4, // o dígito do meio
-        .digit_3 = PC3, // o dígito mais à esquerda
-    },
-    ArduinoSevenSegmentsDisplayDriver::Registers{
-        .digits = &PORTC,
-        .segments = &PORTD,
+const auto arduino_display_driver =
+    ArduinoSevenSegmentsDisplayDriver(ArduinoSevenSegmentsDisplayDriver::Pins{
+        .segment_a = PinManager(&PORTD, PD0),
+        .segment_b = PinManager(&PORTD, PD1),
+        .segment_c = PinManager(&PORTD, PD2),
+        .segment_d = PinManager(&PORTD, PD3),
+        .segment_e = PinManager(&PORTD, PD4),
+        .segment_f = PinManager(&PORTD, PD5),
+        .segment_g = PinManager(&PORTD, PD6),
+        .digit_1 = PinManager(&PORTC, PC5), // o dígito mais à direita
+        .digit_2 = PinManager(&PORTC, PC4), // o dígito do meio
+        .digit_3 = PinManager(&PORTC, PC3), // o dígito mais à esquerda
     });
 
 const uint16_t servomotor_step = 50;          // 0,05ms
